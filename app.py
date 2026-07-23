@@ -27,15 +27,46 @@ def webhook():
     return jsonify({"status": "ok"})
 @app.route("/get-number", methods=["POST"])
 def get_number():
-    data = request.get_json()
-    rid = data.get("rid")
+    try:
+        data = request.get_json(silent=True) or {}
+        rid = data.get("rid")
 
-    response = requests.post(
-        f"{BASE_URL}/getnum",
-        headers=HEADERS,
-        json={"rid": rid}
-    )
+        if not rid:
+            return jsonify({
+                "error": "Range / RID is required"
+            }), 400
 
-    return jsonify(response.json())
+        response = requests.post(
+            f"{BASE_URL}/getnum",
+            headers=HEADERS,
+            json={"rid": rid},
+            timeout=30
+        )
+
+        try:
+            api_data = response.json()
+        except ValueError:
+            api_data = {
+                "error": "API returned non-JSON data",
+                "details": response.text
+            }
+
+        return jsonify(api_data), response.status_code
+
+    except requests.RequestException as error:
+        print("Number API error:", error)
+
+        return jsonify({
+            "error": "Number API connection failed",
+            "details": str(error)
+        }), 500
+
+    except Exception as error:
+        print("Server error:", error)
+
+        return jsonify({
+            "error": "Internal server error",
+            "details": str(error)
+        }), 500
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
