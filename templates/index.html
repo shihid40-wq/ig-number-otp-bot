@@ -33,12 +33,21 @@ placeholder="Search your number...">
 
 <h2>📊 Live Traffic</h2>
 
-<div class="buttons">
+<div class="range-box">
+    <input
+        type="text"
+        id="range"
+        placeholder="Enter Range / RID"
+    >
 
-<button>📘 Facebook</button>
+    <button onclick="getNumber()">
+        📱 Get Number
+    </button>
+</div>
 
-<button>📸 Instagram</button>
-
+<div id="number-result">
+    <h3>Number</h3>
+    <p id="number">No number</p>
 </div>
 
 </div>
